@@ -1,15 +1,14 @@
 import { motion, useReducedMotion } from "framer-motion";
-import { experience, projects } from "../content";
+import { projects } from "../content";
 import { AsciiField } from "../ascii/AsciiField";
 import { ContactBlock } from "../components/ContactBlock";
 import { ExperienceList } from "../components/ExperienceList";
 import { Footer } from "../components/Footer";
+import { ClawdStage } from "../clawd/ClawdStage";
 import { ProjectIndex } from "../components/ProjectIndex";
 import { Section } from "../components/Section";
 import { EASE_OUT } from "../motion";
 import type { Tab } from "../types";
-
-const current = experience[0];
 
 export function HomePage({ setActive, animateEntrance }: { setActive: (tab: Tab) => void; animateEntrance: boolean }) {
   const reduced = useReducedMotion();
@@ -29,14 +28,11 @@ export function HomePage({ setActive, animateEntrance }: { setActive: (tab: Tab)
       <div className="grid h-svh min-h-[36rem] grid-rows-[minmax(0,1fr)_auto]">
         <section className="flex min-h-0 flex-col bg-field text-field-ink">
           <div aria-hidden className="h-20 shrink-0" />
-          <div className="relative min-h-0 flex-1 overflow-hidden">
+          <div className="relative min-h-0 flex-[3] overflow-hidden">
             <AsciiField className="absolute inset-0 h-full w-full" fontSize={13} />
           </div>
-          <div className="flex flex-wrap justify-between gap-2 px-6 pb-5 pt-3 font-mono text-label opacity-70 sm:px-10 lg:px-14">
-            <span>David, Panamá</span>
-            <span className="hidden sm:inline">
-              Now: {current.role} at {current.company}
-            </span>
+          <div className="relative min-h-28 flex-1">
+            <ClawdStage />
           </div>
         </section>
 
