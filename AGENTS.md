@@ -31,10 +31,6 @@ experience quiet, fast, and easy to scan.
 - `src/ascii/` holds the generative ASCII field renderer.
 - `src/flare/` holds the WebGPU "K" flare (adapted from vercel-labs/vgpu, MIT; keep
   the attribution headers). It is code-split and loaded only near the closing CTA.
-- `src/clawd/` holds the 3D pixel Clawd that walks on the hero floor: a box rig built
-  with `vgpu/scene` nodes, drawn by `clawd.wgsl` at low resolution and upscaled with
-  nearest sampling. `PixelClawd` (sprite `public/clawd-sprite.png`) is the fallback
-  without WebGPU. `design/clawd/clawd.blend` is the source model.
 - `public/` stores static assets served at the root path.
 
 ## Design Rules
@@ -48,8 +44,6 @@ grammar, not any borrowed assets.
 - ASCII lives only in the generative `AsciiField` on field surfaces (home hero,
   inner-page headers). Project images are shown as plain images (`ProjectImage`).
   Do not scatter ASCII or fake terminals as ornament.
-- The home hero splits the field into the ASCII zone (top) and the Clawd floor (bottom);
-  keep them from overlapping.
 - The closing CTA (`ContactBlock`) opens with the oxide flare band (`FlareMark`), with a
   static K fallback without WebGPU. Keep it to that one place.
 - Chapters are separated by 1px rules (`Section`), never wrapped in cards. Content
