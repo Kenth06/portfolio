@@ -23,8 +23,8 @@ Thumbs.db
 .vscode
 .idea
 
-# Agent skills are local only; restore them from skills-lock.json.
-.claude
+.claude/*
+!.claude/skills/
 .agents
 
 # Blender autosave backups
