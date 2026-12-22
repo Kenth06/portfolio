@@ -1,17 +1,42 @@
-import type { Project } from "../content";
+import type { Project, Shot } from "../content";
 
-const hasImage = (p: Project) => Boolean(p.cardImage && !p.cardImage.includes("placeholder"));
+const ROOT = `${import.meta.env.BASE_URL}projects`;
 
-export function ProjectImage({ project, className = "" }: { project: Project; className?: string }) {
+export const isPhone = (shot: Shot) => shot.file.endsWith("-phone");
+
+export function ProjectImage({ project, sizes, className = "" }: { project: Project; sizes: string; className?: string }) {
+  if (!project.imageAlt) return null;
+  const base = `${ROOT}/${project.slug}`;
+  const { width, height } = project.imageSize ?? { width: 2000, height: 1250 };
   return (
-    <div className={`relative overflow-hidden bg-surface ${className}`}>
-      {hasImage(project) ? (
-        <img src={project.cardImage} alt={project.title} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
-      ) : (
-        <span aria-hidden className="absolute inset-0 flex items-center justify-center px-2 text-center font-mono text-label text-ink-3">
-          {project.category}
-        </span>
-      )}
-    </div>
+    <img
+      src={`${base}.webp`}
+      srcSet={`${base}-800.webp 800w, ${base}.webp ${width}w`}
+      sizes={sizes}
+      alt={project.imageAlt}
+      width={width}
+      height={height}
+      loading="lazy"
+      decoding="async"
+      className={`h-auto w-full bg-surface outline outline-1 -outline-offset-1 outline-line ${className}`}
+    />
+  );
+}
+
+export function ProjectShot({ project, shot, sizes, eager = false }: { project: Project; shot: Shot; sizes: string; eager?: boolean }) {
+  const base = `${ROOT}/${project.slug}/${shot.file}`;
+  return (
+    <img
+      key={base}
+      src={`${base}.webp`}
+      srcSet={isPhone(shot) ? undefined : `${base}-800.webp 800w, ${base}.webp ${shot.width}w`}
+      sizes={sizes}
+      alt={`${project.title}: ${shot.caption}`}
+      width={shot.width}
+      height={shot.height}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      className="block h-auto w-full bg-surface"
+    />
   );
 }

@@ -14,7 +14,7 @@ export function Footer() {
             href={link.href}
             target={link.href.startsWith("mailto:") ? undefined : "_blank"}
             rel="noreferrer"
-            className="text-meta text-ink-2 transition-colors hover:text-ink"
+            className="-my-3 py-3 text-meta text-ink-2 transition-colors hover:text-ink"
           >
             {link.label}
           </a>

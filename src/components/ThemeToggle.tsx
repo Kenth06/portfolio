@@ -8,7 +8,7 @@ export function ThemeToggle() {
     <button
       onClick={toggle}
       aria-label={`Switch to ${next} mode`}
-      className="text-meta text-ink-2 transition-colors hover:text-ink"
+      className="-my-3 py-3 text-meta text-ink-2 transition-colors hover:text-ink"
     >
       {next === "dark" ? "Dark mode" : "Light mode"}
     </button>

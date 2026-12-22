@@ -1,47 +1,42 @@
-import { useEffect, useRef, useState } from "react";
-import { MotionConfig } from "framer-motion";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import { TopNav } from "./components/TopNav";
+import { AboutPage } from "./pages/AboutPage";
+import { CasePage } from "./pages/CasePage";
 import { HomePage } from "./pages/HomePage";
 import { ProjectsPage } from "./pages/ProjectsPage";
-import { AboutPage } from "./pages/AboutPage";
-import { tabs, type Tab } from "./types";
+import { caseHref, savedScroll, useRoute, type Route } from "./route";
 
-function tabFromHash(): Tab {
-  const hash = window.location.hash.replace("#", "").toLowerCase();
-  return tabs.find((t) => t.toLowerCase() === hash) ?? "Home";
-}
+const HOME_TITLE = document.title;
 
 export function App() {
-  const [active, setActive] = useState<Tab>(tabFromHash);
-  const navigated = useRef(false);
+  const route = useRoute();
+  const { tab, project } = route;
+  const first = useRef(route);
+  const previous = useRef<Route>(route);
+
+  useLayoutEffect(() => {
+    window.scrollTo(0, savedScroll());
+  }, [route]);
 
   useEffect(() => {
-    const onHash = () => {
-      navigated.current = true;
-      setActive(tabFromHash());
-    };
-    window.addEventListener("hashchange", onHash);
-    return () => window.removeEventListener("hashchange", onHash);
-  }, []);
+    const name = project?.title ?? tab;
+    document.title = name === "Home" ? HOME_TITLE : `${name} | Kenneth Rios`;
 
-  const go = (tab: Tab) => {
-    navigated.current = true;
-    const hash = tab === "Home" ? "" : `#${tab.toLowerCase()}`;
-    if (window.location.hash !== hash) history.pushState(null, "", hash || window.location.pathname);
-    setActive(tab);
-    window.scrollTo({ top: 0 });
-  };
+    const from = previous.current;
+    previous.current = route;
+    if (from === route || document.activeElement !== document.body) return;
+    const opener = from.project && !project && document.querySelector<HTMLElement>(`a[href="${caseHref(from.project)}"]`);
+    (opener || document.querySelector<HTMLElement>("h1"))?.focus({ preventScroll: true });
+  }, [route, tab, project]);
 
   return (
-    <MotionConfig reducedMotion="user">
-      <main className="relative min-h-screen bg-bg font-sans text-ink">
-        <TopNav active={active} setActive={go} />
-        <div key={active}>
-          {active === "Home" && <HomePage setActive={go} animateEntrance={!navigated.current} />}
-          {active === "Projects" && <ProjectsPage />}
-          {active === "About" && <AboutPage />}
-        </div>
-      </main>
-    </MotionConfig>
+    <main className="relative min-h-screen bg-bg font-sans text-ink">
+      <TopNav active={tab} />
+      <div key={project?.slug ?? tab}>
+        {tab === "Home" && <HomePage animateEntrance={route === first.current} />}
+        {tab === "Projects" && (project ? <CasePage project={project} /> : <ProjectsPage />)}
+        {tab === "About" && <AboutPage />}
+      </div>
+    </main>
   );
 }
