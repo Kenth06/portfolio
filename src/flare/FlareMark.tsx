@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
+import { usePrefersReducedMotion } from "../ascii/hooks";
 import { K_PATHS, K_VIEWBOX } from "./k-glyph";
 
 type Mode = "idle" | "gpu" | "fallback";
@@ -7,7 +7,7 @@ type Mode = "idle" | "gpu" | "fallback";
 export function FlareMark({ className = "" }: { className?: string }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const reduced = useReducedMotion() ?? false;
+  const reduced = usePrefersReducedMotion();
   const [mode, setMode] = useState<Mode>("idle");
 
   useEffect(() => {
@@ -62,20 +62,18 @@ export function FlareMark({ className = "" }: { className?: string }) {
         aria-hidden
         className={`absolute inset-0 block h-full w-full transition-opacity duration-700 ease-out ${mode === "gpu" ? "opacity-100" : "opacity-0"}`}
       />
-      {mode !== "gpu" && (
-        <svg
-          aria-hidden
-          viewBox={K_VIEWBOX}
-          className="absolute left-1/2 top-1/2 h-[62%] -translate-x-1/2 -translate-y-1/2 text-field-ink opacity-50"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          {K_PATHS.map((d) => (
-            <path key={d} d={d} vectorEffect="non-scaling-stroke" />
-          ))}
-        </svg>
-      )}
+      <svg
+        aria-hidden
+        viewBox={K_VIEWBOX}
+        className={`absolute left-1/2 top-1/2 h-[62%] -translate-x-1/2 -translate-y-1/2 text-field-ink transition-opacity duration-700 ease-out ${mode === "gpu" ? "opacity-0" : "opacity-50"}`}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+      >
+        {K_PATHS.map((d) => (
+          <path key={d} d={d} vectorEffect="non-scaling-stroke" />
+        ))}
+      </svg>
     </div>
   );
 }

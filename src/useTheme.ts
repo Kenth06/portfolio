@@ -2,8 +2,8 @@ import { useEffect, useState } from "react";
 
 export type Theme = "light" | "dark";
 
-const themeColorDark = "#191714";
-const themeColorLight = "#fcfbfa";
+const themeColorDark = "#923719";
+const themeColorLight = "#a73b15";
 
 /** Read the theme the bootstrap script already applied to <html>. */
 function getInitialTheme(): Theme {
@@ -11,7 +11,6 @@ function getInitialTheme(): Theme {
   return document.documentElement.classList.contains("dark") ? "dark" : "light";
 }
 
-/** Apply a theme to the document and persist the user's explicit choice. */
 function applyTheme(theme: Theme) {
   const root = document.documentElement;
   const dark = theme === "dark";
@@ -20,17 +19,29 @@ function applyTheme(theme: Theme) {
   document
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute("content", dark ? themeColorDark : themeColorLight);
-  localStorage.setItem("theme", theme);
 }
 
 export function useTheme() {
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
 
   useEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
+    const mql = window.matchMedia("(prefers-color-scheme: dark)");
+    const onChange = () => {
+      if (localStorage.getItem("theme")) return;
+      const next = mql.matches ? "dark" : "light";
+      applyTheme(next);
+      setTheme(next);
+    };
+    mql.addEventListener("change", onChange);
+    return () => mql.removeEventListener("change", onChange);
+  }, []);
 
-  const toggle = () => setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  const toggle = () => {
+    const next = theme === "dark" ? "light" : "dark";
+    localStorage.setItem("theme", next);
+    applyTheme(next);
+    setTheme(next);
+  };
 
   return { theme, toggle };
 }

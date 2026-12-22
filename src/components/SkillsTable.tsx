@@ -1,12 +1,10 @@
 import { skillGroups } from "../content";
-import { Reveal } from "./Reveal";
 
 export function SkillsTable() {
   return (
     <dl className="border-b border-line">
-      {skillGroups.map((group, i) => (
-        <Reveal key={group.title} delay={Math.min(i, 4) * 0.05}>
-          <div className="grid grid-cols-1 gap-x-10 gap-y-3 border-t border-line py-7 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+      {skillGroups.map((group) => (
+          <div key={group.title} className="grid grid-cols-1 gap-x-10 gap-y-3 border-t border-line py-7 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
             <dt>
               <p className="text-subhead font-medium text-ink">{group.title}</p>
               <p className="max-w-measure pt-1.5 text-meta text-ink-3">{group.summary}</p>
@@ -20,7 +18,6 @@ export function SkillsTable() {
               ))}
             </dd>
           </div>
-        </Reveal>
       ))}
     </dl>
   );

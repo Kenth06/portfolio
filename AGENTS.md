@@ -22,7 +22,8 @@ experience quiet, fast, and easy to scan.
 ## Architecture
 
 - `src/main.tsx` mounts the React app.
-- `src/App.tsx` defines the route table.
+- `src/route.ts` reads the hash route (`#projects`, `#projects/<slug>`) and keeps each
+  history entry's scroll offset. `src/App.tsx` renders the page.
 - `src/content.ts` is the source of truth for navigation, social links,
   projects, experience, skills, and homepage timeline entries.
 - `src/components/` contains shared layout and controls.
@@ -39,23 +40,25 @@ The visual system below is derived from a reverse-engineered design system; keep
 grammar, not any borrowed assets.
 
 - One identity field: oxide (`--field`). It is used as a full surface (home hero,
-  inner-page headers) and as the primary action fill. Every other surface is neutral.
+  inner-page headers, closing CTA) and as the primary action fill. On the field itself, the
+  primary action is `--field-ink` with field text. Every other surface is neutral.
   Do not add hues unless they encode something.
 - ASCII lives only in the generative `AsciiField` on field surfaces (home hero,
   inner-page headers). Project images are shown as plain images (`ProjectImage`).
   Do not scatter ASCII or fake terminals as ornament.
-- The closing CTA (`ContactBlock`) opens with the oxide flare band (`FlareMark`), with a
-  static K fallback without WebGPU. Keep it to that one place.
+- The closing CTA (`ContactBlock`) is one oxide surface with the invitation and the K flare
+  (`FlareMark`), with a static K fallback without WebGPU. Keep the flare to that one place.
 - Chapters are separated by 1px rules (`Section`), never wrapped in cards. Content
   objects have radius 0 and no shadows; only primary actions are pills.
-- Each section uses the composition that fits its content: a compact project index
-  on the home page (`ProjectIndex`), full project rows with notes on the Projects page
-  (`ProjectRow`), experience row list, skills spec table, centered closing CTA. Do not
-  introduce uniform card grids.
+- Each section uses the composition that fits its content: a list of project names with one
+  large preview (`ProjectNames`), a page per project with its story beside the screens
+  (`CasePage`), image-less earlier work (`ProjectRow`), a short work list on Home
+  (`ExperienceSummary`), full experience grouped by company with a title per topic
+  (`ExperienceCasework`), skills spec table, closing CTA. Do not introduce uniform card grids.
 - `--success` is semantic (confirmations such as the copy-email state), never decorative.
 - No section numbering (`01 /`), arrow glyphs in buttons or links, or terminal-style
   brackets. Keep code comments to non-obvious intent.
-- Every animation needs a purpose and a reduced-motion path. Canvases pause offscreen
+- Every animation needs a purpose and a reduced-motion path. No scroll reveals on sections. Canvases pause offscreen
   and render a still frame under reduced motion.
 - Support light and dark themes through the CSS custom properties in `src/tailwind.css`.
 
@@ -82,6 +85,12 @@ line-height and tracking baked in.
 
 - Update portfolio facts in `src/content.ts` first.
 - Keep role dates explicit when they cover multiple years.
+- Covers are `public/projects/<slug>.webp` and `<slug>-800.webp`, 2000px wide and 16:10
+  unless the project sets `imageSize`, with `imageAlt` set. Full-size screens live in
+  `public/projects/<slug>/` and are listed in `shots`; files ending in `-phone` have no `-800`
+  variant. A project without images goes in the `earlier` group; never use abstract covers or
+  placeholders.
+- Each experience highlight has a short `title` that must match what its `text` says.
 - Do not mix projects or skills into the Work timeline.
 - Keep project detail pages concise: summary, images when available, notes, stack,
   and links.
